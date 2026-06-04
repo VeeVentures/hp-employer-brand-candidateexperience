@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Re]imagine · Design@HP Candidate Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Black&family=Figtree:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0A0B; --surface:#F1F1F3; --card:#FFFFFF; --hair:#E5E5E9; --muted:#73737B;
+  --mag:#E6298C; --pur:#7B2FF7; --blu:#1F8BFF; --cyn:#00C6D4; --grn:#13C566; --yel:#FFD23F;
+  --spectrum:linear-gradient(90deg,#E6298C 0%,#7B2FF7 26%,#1F8BFF 48%,#00C6D4 64%,#13C566 80%,#FFD23F 100%);
+  --spectrum-soft:linear-gradient(120deg,#E6298C,#7B2FF7,#1F8BFF,#00C6D4,#13C566,#FFD23F);
+  --go:#13C566; --go-d:#0BA255;
+  --active:#E6298C; --active-d:#9c1a60; --active-ink:#E6298C;
+  --on-active:#ffffff; --on-active-d:rgba(255,255,255,.82); --on-active-ic:rgba(255,255,255,.16); --on-active-line:rgba(255,255,255,.22);
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Figtree',sans-serif; background:var(--surface); color:var(--ink);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+/* ambient dot grid + gradient wash */
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:radial-gradient(rgba(10,10,11,.05) 1px, transparent 1px);
+  background-size:22px 22px; mask-image:linear-gradient(180deg,#000,transparent 60%);
+}
+body::after{
+  content:""; position:fixed; right:-12%; top:-18%; width:55vw; height:55vw; z-index:0;
+  background:var(--spectrum-soft); filter:blur(120px); opacity:.16; border-radius:50%; pointer-events:none;
+}
+.wrap{position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:0 26px 90px}
+
+/* top bar */
+.bar{display:flex; align-items:center; gap:18px; padding:22px 0 14px; position:sticky; top:0; z-index:40;
+  background:linear-gradient(180deg,var(--surface) 78%, transparent); backdrop-filter:blur(2px)}
+.logo{font-family:'Archivo Black',sans-serif; font-size:22px; letter-spacing:-.5px; cursor:pointer}
+.logo .at{color:var(--blu)}
+.disc{display:flex; gap:6px; margin-left:4px}
+.tag{font-family:'Space Mono',monospace; font-size:10.5px; letter-spacing:.5px; padding:4px 9px;
+  border:1.4px solid var(--ink); border-radius:30px; opacity:.55}
+.tag.on{opacity:1; background:var(--ink); color:#fff; border-color:var(--ink)}
+.spacer{flex:1}
+.who{display:flex; align-items:center; gap:10px; cursor:default}
+.who .av{width:34px;height:34px;border-radius:50%;background:var(--spectrum);display:grid;place-items:center;
+  font-family:'Archivo',sans-serif;font-weight:800;color:#fff;font-size:13px}
+.who .nm{font-weight:600;font-size:13.5px;line-height:1.05}
+.who .ro{font-size:11px;color:var(--muted)}
+.aiBtn{display:flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:'Figtree';font-weight:600;
+  font-size:13px;color:#fff;background:var(--ink);padding:9px 14px 9px 11px;border-radius:30px}
+.aiBtn .spark{width:18px;height:18px;border-radius:50%;background:var(--spectrum);display:inline-block}
+
+/* shared bits */
+.kicker{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.re{position:relative}
+.re::before{content:"[";color:var(--mag);font-weight:900}
+.re::after{content:"]";color:var(--mag);font-weight:900}
+.pill{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:'Figtree';
+  font-weight:600;font-size:14px;padding:13px 22px;border-radius:40px;transition:.18s;text-decoration:none}
+.pill.dark{background:var(--ink);color:#fff}
+.pill.dark:hover{transform:translateY(-1px)}
+.pill.go{background:var(--go);color:#04361b}
+.pill.go:hover{background:var(--go-d)}
+.pill.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.pill.ghost:hover{background:var(--ink);color:#fff}
+.aiflag{display:inline-flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:10px;
+  letter-spacing:1px;text-transform:uppercase;color:var(--pur);font-weight:700}
+.aiflag .d{width:13px;height:13px;border-radius:50%;background:var(--spectrum)}
+
+/* views */
+.view{display:none;animation:fade .4s ease both}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* hero */
+.hero{padding:30px 0 8px}
+.hero h1{font-family:'Archivo',sans-serif;font-weight:900;letter-spacing:-1.5px;line-height:.96;
+  font-size:clamp(40px,7vw,72px);margin:14px 0 16px}
+.hero .sub{font-size:17px;color:#2a2a2e;max-width:560px;line-height:1.5}
+.idchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.chip{font-family:'Space Mono',monospace;font-size:12px;background:#fff;border:1.4px solid var(--hair);
+  padding:7px 13px;border-radius:30px;display:inline-flex;gap:7px;align-items:center}
+.chip b{color:var(--blu)}
+
+/* full path strip - replaced the old colored journey block */
+.fp{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:18px 22px 16px;margin:24px 0}
+.fp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.fp-lab{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.fp-prog{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.fp-track{position:relative;display:flex;justify-content:space-between;gap:4px}
+.fp-track::before{content:"";position:absolute;top:7px;left:3%;right:3%;height:2px;background:var(--hair);z-index:0}
+.fp-node{position:relative;z-index:1;flex:1;text-align:center;cursor:pointer}
+.fp-dot{width:14px;height:14px;border-radius:50%;background:var(--c);margin:0 auto;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--c);transition:.2s}
+.fp-node:hover .fp-dot{transform:scale(1.18)}
+.fp-node.cur .fp-dot{width:16px;height:16px;background:var(--card);box-shadow:0 0 0 4px var(--c)}
+.fp-st{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.5px;color:var(--muted);margin-top:10px}
+.fp-nm{font-family:'Archivo',sans-serif;font-weight:600;font-size:11.5px;color:#8a8a92;margin-top:2px;line-height:1.15}
+.fp-node.cur .fp-nm{color:var(--ci);font-weight:800}
+.fp-dt{font-family:'Space Mono',monospace;font-size:9.5px;color:var(--muted);margin-top:4px}
+.fp-node.cur .fp-dt{color:var(--ink);font-weight:700}
+
+/* next-step + prep cards */
+.grid2{display:grid;grid-template-columns:1.4fr .9fr;gap:18px;margin-bottom:18px}
+.panel{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);padding:26px}
+.next{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);padding:0;overflow:hidden}
+.next .top{padding:24px 26px 20px;border-bottom:1px solid var(--hair)}
+.next .top .aiflag{margin-bottom:14px}
+.next h3{font-family:'Archivo';font-weight:800;font-size:23px;letter-spacing:-.4px;line-height:1.1;margin-bottom:8px}
+.next p{font-size:14.5px;color:#454549;line-height:1.5}
+.next .why{padding:18px 26px;background:#fafafb;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:flex-start}
+.next .why .d{width:13px;height:13px;border-radius:50%;background:var(--spectrum);flex:none;margin-top:2px}
+.next .act{padding:20px 26px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prep{background:var(--active);color:#fff;border-radius:var(--r);padding:26px;display:flex;flex-direction:column}
+.prep h4{font-family:'Archivo';font-weight:800;font-size:18px;margin:14px 0 10px}
+.prep ul{list-style:none;margin-top:4px}
+.prep li{font-size:13.5px;color:rgba(255,255,255,.9);padding:9px 0;border-top:1px solid rgba(255,255,255,.22);display:flex;gap:9px}
+.prep li .n{font-family:'Space Mono',monospace;color:#fff;font-weight:700}
+.prep .more{margin-top:auto;font-size:12px;color:rgba(255,255,255,.72);padding-top:14px}
+
+/* cards */
+.secthead{display:flex;align-items:center;gap:12px;margin:34px 0 16px}
+.secthead h2{font-family:'Archivo';font-weight:800;font-size:20px;letter-spacing:-.3px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.scard{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:20px;cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+.scard:hover{transform:translateY(-3px);box-shadow:0 14px 34px -18px rgba(10,10,11,.4)}
+.scard .bar2{position:absolute;left:0;top:0;height:4px;width:100%;background:var(--c);opacity:.32}
+.scard.done .bar2{opacity:1}
+.scard.active .bar2{opacity:1}
+.scard.active{border-color:transparent;box-shadow:inset 0 0 0 1.6px var(--c)}
+.scard .snum{font-family:'Space Mono',monospace;font-size:11px;color:var(--c);font-weight:700}
+.scard h5{font-family:'Archivo';font-weight:700;font-size:15.5px;margin:8px 0 2px;line-height:1.15}
+.scard .fnsub{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.scard .desc{font-size:12.5px;color:var(--muted);line-height:1.45}
+.scard .stat{margin-top:14px;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;font-weight:700}
+.scard.done .stat{color:var(--c)}
+.scard.active .stat{color:var(--c)}
+.scard.up .stat{color:var(--muted)}
+.cardfoot{margin-top:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.cardfoot .stat{margin-top:0}
+.when{text-align:right;flex:none}
+.when-l{display:block;font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.when-d{font-family:'Space Mono',monospace;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.3px}
+
+/* --- stage views below --- */
+/* stage 1 */
+.back{display:inline-flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;
+  font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin:24px 0 6px;letter-spacing:1px}
+.stagehero{padding:6px 0 4px}
+.stagehero h1{font-family:'Archivo';font-weight:900;letter-spacing:-1px;font-size:clamp(34px,5.5vw,52px);line-height:1;margin:12px 0}
+.stagehero .lead{font-size:16px;color:#3a3a3e;max-width:580px;line-height:1.5}
+.sgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:26px}
+.expect{background:var(--active);color:#fff;border-radius:var(--r);padding:26px}
+.expect h4{font-family:'Archivo';font-weight:800;font-size:17px;margin:13px 0 14px}
+.expect .row{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.2);font-size:13.5px;color:rgba(255,255,255,.92)}
+.expect .row .ic{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none;font-size:14px}
+.sched{background:#fff;border:1px solid var(--hair);border-radius:var(--r);padding:26px}
+.sched h4{font-family:'Archivo';font-weight:800;font-size:17px;margin-bottom:4px}
+.sched .tzline{font-size:12.5px;color:var(--muted);margin:12px 0 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slots{display:flex;flex-direction:column;gap:9px}
+.slot{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--hair);border-radius:14px;
+  padding:13px 16px;cursor:pointer;transition:.15s;font-size:14px}
+.slot:hover{border-color:var(--ink)}
+.slot.sel{border-color:transparent;background:var(--ink);color:#fff}
+.slot .t2{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted)}
+.slot.sel .t2{color:#a9a9b4}
+.slot .rec{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.5px;color:var(--pur);font-weight:700}
+.slot.sel .rec{color:#fff}
+.confirmRow{margin-top:18px;display:flex;gap:10px;align-items:center}
+.enh{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.enhItem{display:flex;gap:9px;font-size:12px;color:var(--muted);align-items:center}
+.enhItem .x{font-family:'Space Mono';color:var(--pur);font-weight:700}
+.lobby{display:none;text-align:center;padding:34px 26px;background:var(--active);border-radius:var(--r);color:var(--on-active);margin-top:18px}
+.lobby.show{display:block;animation:fade .4s both}
+.lobby .orb{width:74px;height:74px;border-radius:50%;background:var(--spectrum);margin:0 auto 18px;animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+.lobby h3{font-family:'Archivo';font-weight:800;font-size:22px;margin-bottom:8px}
+.lobby p{color:var(--on-active-d);font-size:14px;margin-bottom:20px}
+
+/* stage 2 (brief / roadmap / submit) */
+.stagehero .re::before,.stagehero .re::after{color:var(--active)}
+.tcard{background:var(--active);color:var(--on-active);border-radius:var(--r);padding:28px}
+.tcard-h{font-family:'Archivo';font-weight:800;font-size:22px;line-height:1.14;margin:14px 0 10px;letter-spacing:-.3px}
+.tcard-p{font-size:14.5px;line-height:1.55;color:var(--on-active-d)}
+.brief-meta{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.brief-meta div{font-size:13px;color:var(--on-active);font-weight:500}
+.bm-l{display:block;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--on-active-d);margin-bottom:2px;font-weight:700}
+.side{display:flex;flex-direction:column}
+.side-p{font-size:13.5px;color:#454549;line-height:1.55;margin-top:12px}
+.side-tags{margin-top:auto;padding-top:16px;display:flex;gap:7px;flex-wrap:wrap}
+.roadmap{background:#fff;border:1px solid var(--hair);border-radius:var(--r);padding:26px;margin:18px 0}
+.rm-head{margin-bottom:24px}
+.rm-sub{font-size:13px;color:var(--muted);margin-top:9px;max-width:640px;line-height:1.5}
+.rm-track{display:flex;gap:14px;position:relative}
+.rm-track::before{content:"";position:absolute;left:24px;right:24px;top:18px;height:2px;z-index:0;
+  background:linear-gradient(90deg,var(--active),color-mix(in srgb,var(--active) 22%,#fff))}
+.phase{flex:1;position:relative;z-index:1}
+.phase .pn{width:36px;height:36px;border-radius:50%;background:var(--active);color:#fff;font-family:'Archivo';
+  font-weight:800;font-size:14px;display:grid;place-items:center;margin-bottom:13px;border:3px solid #fff}
+.phase .pt{font-family:'Archivo';font-weight:700;font-size:14px;letter-spacing:-.2px}
+.phase .pd{font-family:'Space Mono',monospace;font-size:10px;color:var(--active);letter-spacing:.5px;text-transform:uppercase;margin:3px 0 7px;font-weight:700}
+.phase .pp{font-size:12px;color:var(--muted);line-height:1.45}
+.lc-h{font-family:'Archivo';font-weight:800;font-size:17px}
+.lc-sub{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.assets{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.asset{display:flex;align-items:center;gap:12px;border:1px solid var(--hair);border-radius:12px;padding:11px 14px;cursor:pointer;transition:.15s}
+.asset:hover{border-color:var(--active)}
+.asset .at{font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.5px;padding:4px 7px;border-radius:6px;
+  background:color-mix(in srgb,var(--active) 13%,#fff);color:var(--active);flex:none}
+.asset .an{font-size:13px;flex:1;font-weight:500}
+.asset .as{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted)}
+.asset .dl{font-size:13px;color:var(--active);font-weight:700;flex:none}
+.asset.got{border-color:var(--active);background:color-mix(in srgb,var(--active) 6%,#fff)}
+.drop{border:2px dashed var(--hair);border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;transition:.15s;margin-top:16px}
+.drop:hover{border-color:var(--active)}
+.drop.ready{border-style:solid;border-color:var(--active);background:color-mix(in srgb,var(--active) 6%,#fff)}
+.drop-ic{font-size:22px;color:var(--active);font-weight:700}
+.drop-t{font-size:13.5px;font-weight:600;margin-top:6px}
+.drop-s{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:5px}
+
+/* stage 4 feedback. note: stage 3 reuses these */
+.fb{padding:14px 0;border-top:1px solid var(--hair)}
+.fb:first-of-type{border-top:none;padding-top:2px}
+.fb-l{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--active);font-weight:700;margin-bottom:5px}
+.fb-t{font-size:14px;line-height:1.5;color:#2c2c30}
+.fb-by{margin-top:16px;font-size:11.5px;color:var(--muted);line-height:1.45}
+.sent{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.sent button{font-family:'Figtree',sans-serif;font-size:13px;font-weight:600;background:#fff;border:1.5px solid var(--hair);border-radius:30px;padding:9px 14px;cursor:pointer;transition:.15s}
+.sent button:hover{border-color:var(--active)}
+.sent button.on{background:var(--active);color:#fff;border-color:transparent}
+.fbtext{width:100%;border:1.5px solid var(--hair);border-radius:12px;padding:12px 14px;font-family:'Figtree',sans-serif;font-size:13.5px;line-height:1.45;resize:vertical;min-height:72px;outline:none;color:var(--ink)}
+.fbtext:focus{border-color:var(--active)}
+.nextchip{display:inline-flex;align-items:center;gap:13px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 16px;margin-top:20px}
+.nextchip .nc-dot{width:13px;height:13px;border-radius:50%;flex:none}
+.nextchip .nc-meta{display:flex;flex-direction:column;gap:1px}
+.nextchip .nc-lab{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.82);font-weight:700}
+.nextchip .nc-name{font-family:'Archivo',sans-serif;font-weight:800;font-size:15px;color:#fff;line-height:1.05}
+.nextchip .nc-fn{font-family:'Space Mono',monospace;font-size:10px;color:rgba(255,255,255,.78);letter-spacing:.3px}
+
+/* stage 5 people */
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.person{border:1px solid var(--hair);border-radius:16px;padding:18px}
+.person .pav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:'Archivo',sans-serif;font-weight:800;font-size:15px;margin-bottom:12px}
+.person .pnm{font-family:'Archivo',sans-serif;font-weight:700;font-size:15px}
+.person .prl{font-family:'Space Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;margin:4px 0 9px}
+.person .pln{font-size:12.5px;color:#454549;line-height:1.5}
+
+/* stage 6 offer */
+.refs{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.refrow{display:flex;gap:9px}
+.refin{flex:1;min-width:0;border:1.5px solid var(--hair);border-radius:12px;padding:11px 13px;font-family:'Figtree',sans-serif;font-size:13px;outline:none;color:var(--ink)}
+.refin:focus{border-color:var(--active)}
+.finspectrum{height:8px;border-radius:30px;background:var(--spectrum);max-width:300px;margin:6px auto 0}
+.fincaption{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--on-active-d);margin-top:12px}
+.doc{display:flex;align-items:center;gap:13px;border:1.5px solid var(--hair);border-radius:14px;padding:14px 16px;margin-top:14px;cursor:pointer;transition:.15s}
+.doc:hover{border-color:var(--active)}
+.doc-ic{font-size:22px;flex:none;line-height:1}
+.doc-meta{display:flex;flex-direction:column;flex:1;min-width:0}
+.doc-n{font-size:13.5px;font-weight:600;color:var(--ink)}
+.doc-s{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.3px;margin-top:2px}
+.doc-act{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--active-ink);flex:none;text-transform:uppercase;letter-spacing:.5px}
+.rec{display:flex;align-items:center;gap:12px;margin-top:16px}
+.rec-av{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:'Archivo',sans-serif;font-weight:800;font-size:14px;flex:none}
+.rec-meta{display:flex;flex-direction:column}
+.rec-n{font-family:'Archivo',sans-serif;font-weight:700;font-size:15px}
+.rec-r{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;margin-top:3px}
+.rec-line{font-size:13px;color:#454549;line-height:1.55;margin-top:14px}
+.rec-act{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.rec-act .pill{padding:11px 18px;font-size:13px}
+
+/* hover toast */
+.toast{position:absolute;z-index:90;max-width:262px;
+  background:color-mix(in srgb,var(--tc) 9%,#fff);
+  border:1.5px solid color-mix(in srgb,var(--tc) 38%,#fff);
+  border-radius:14px;padding:12px 15px;box-shadow:0 14px 34px -12px rgba(0,0,0,.28);
+  opacity:0;transform:translateY(6px) scale(.97);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+.toast-cat{display:block;font-family:'Space Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--tci);margin-bottom:5px}
+.toast-msg{font-family:'Figtree',sans-serif;font-size:13.5px;line-height:1.42;color:var(--ink);font-weight:500}
+.toast-msg b{color:var(--tci);font-weight:700}
+.toast::after{content:"";position:absolute;left:50%;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:color-mix(in srgb,var(--tc) 9%,#fff)}
+.toast:not(.below)::after{bottom:-7px;border-right:1.5px solid color-mix(in srgb,var(--tc) 38%,#fff);border-bottom:1.5px solid color-mix(in srgb,var(--tc) 38%,#fff)}
+.toast.below::after{top:-7px;border-left:1.5px solid color-mix(in srgb,var(--tc) 38%,#fff);border-top:1.5px solid color-mix(in srgb,var(--tc) 38%,#fff)}
+
+/* aria drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,10,11,.4);z-index:90;opacity:0;pointer-events:none;transition:.3s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:420px;max-width:92vw;background:#fff;z-index:100;
+  transform:translateX(102%);transition:transform .34s cubic-bezier(.5,0,.2,1);display:flex;flex-direction:column}
+.drawer::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--active);z-index:2}
+.drawer.open{transform:none}
+.dhead{padding:24px 22px 16px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:12px}
+.dhead .orb2{width:38px;height:38px;border-radius:50%;background:var(--spectrum);box-shadow:0 0 0 2px var(--active)}
+.dhead h4{font-family:'Archivo';font-weight:800;font-size:16px;line-height:1.1}
+.dhead .stagecue{display:inline-flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:10.5px;
+  font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--active-ink);margin-top:4px}
+.dhead .stagecue .cdot{width:9px;height:9px;border-radius:50%;background:var(--active)}
+.dhead .close{margin-left:auto;background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.chat{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.chat .ctx{align-self:center;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--active-ink);background:color-mix(in srgb,var(--active) 12%,#fff);border:1px solid color-mix(in srgb,var(--active) 30%,#fff);
+  padding:6px 12px;border-radius:30px}
+.msg{max-width:84%;font-size:14px;line-height:1.5;padding:13px 16px;border-radius:18px}
+.msg.ai{background:var(--surface);border-bottom-left-radius:5px;align-self:flex-start;border-left:3px solid var(--active)}
+.msg.u{background:var(--ink);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.msg.ai b{color:var(--active-ink)}
+.sugg{padding:0 20px 14px;display:flex;flex-wrap:wrap;gap:8px}
+.sugg button{font-family:'Figtree';font-size:12.5px;font-weight:600;background:#fff;border:1.4px solid var(--hair);
+  border-radius:30px;padding:9px 13px;cursor:pointer;transition:.15s}
+.sugg button:hover{border-color:var(--active);color:var(--active)}
+.dfoot{padding:14px 20px;border-top:1px solid var(--hair);font-size:11px;color:var(--muted);font-family:'Space Mono';text-align:center;letter-spacing:.5px}
+
+.foot{margin-top:40px;padding-top:22px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.foot .studios{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px}
+.foot .note{font-size:11px;color:#a4a4ac;max-width:430px}
+
+@media(max-width:820px){
+  .grid2,.sgrid{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .fp{overflow-x:auto}
+  .fp-track{min-width:520px}
+  .disc,.who .nm,.who .ro{display:none}
+  .rm-track{flex-direction:column;gap:18px}
+  .rm-track::before{display:none}
+  .brief-meta{grid-template-columns:1fr 1fr}
+  .people{grid-template-columns:1fr}
+}
+@media(max-width:520px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- top bar -->
+  <div class="bar">
+    <div class="logo" onclick="go('hub')">DESIGN<span class="at">@</span>HP</div>
+    <div class="disc">
+      <span class="tag on">UX</span><span class="tag">IX</span><span class="tag">VX</span><span class="tag">ID</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="who">
+      <div class="av">MO</div>
+      <div><div class="nm">Maya Okonkwo</div><div class="ro">Sr. UX Designer · candidate</div></div>
+    </div>
+    <button class="aiBtn" onclick="openAI()"><span class="spark"></span> Ask Aria</button>
+  </div>
+
+  <!-- hub -->
+  <section id="hub" class="view active">
+    <div class="hero">
+      <div class="kicker">Your candidate journey</div>
+      <h1>Welcome back,<br>Maya.</h1>
+      <p class="sub">You're <b>one step into</b> the Design@HP process. This view always shows where you stand and what comes next. Everything you need to <span class="re">re</span>invent what's possible is right here.</p>
+      <div class="idchips">
+        <span class="chip">ROLE · <b>Senior UX Designer</b></span>
+        <span class="chip">STUDIO · <b>BOI</b> Boise</span>
+        <span class="chip">YOU · Atlanta <b>ET</b></span>
+        <span class="chip">REQ <b>#GXD-2261</b></span>
+      </div>
+    </div>
+
+    <!-- full path -->
+    <div class="fp" id="fpHub"></div>
+
+    <!-- next step + prep -->
+    <div class="grid2">
+      <div class="next">
+        <div class="top">
+          <span class="aiflag"><span class="d"></span> Aria · your AI guide</span>
+          <h3>Schedule your preliminary video conversation</h3>
+          <p>This is a relaxed 30-minute conversation with the Design@HP talent team. No whiteboard, no trick questions. Just your story and the studio's.</p>
+        </div>
+        <div class="why"><span class="d"></span>
+          <span>The Boise studio team has a tight schedule next week, so book early and gain some prep window.</span>
+        </div>
+        <div class="act">
+          <button class="pill go" onclick="go('stage1')">Pick a time →</button>
+          <button class="pill ghost" onclick="openAI()">What should I expect?</button>
+        </div>
+      </div>
+
+      <div class="prep">
+        <span class="aiflag" style="color:#fff"><span class="d"></span> AI prep brief</span>
+        <h4>Tailored to a UX role</h4>
+        <ul>
+          <li><span class="n">01</span> Bring one project where you changed the brief, not just delivered it.</li>
+          <li><span class="n">02</span> The studio cares about craft and what's next, so have a "[re]invent" story.</li>
+          <li><span class="n">03</span> It's a conversation. Feel free to ask questions. We encourage you to be inquisitive.</li>
+        </ul>
+        <div class="more">Generated from the role, the studio, and 1,400+ prior Design@HP conversations.</div>
+      </div>
+    </div>
+
+    <!-- cards -->
+    <div class="secthead">
+      <h2>Every step, mapped</h2>
+      <span class="aiflag" style="margin-left:2px"><span class="d"></span> predicted timeline · Aria's forecast for your pace</span>
+    </div>
+    <div class="cards" id="cards"></div>
+
+    <div class="foot">
+      <div class="studios">BCN · BOI · BLR · ICN · PDX · SAN · SIN · 7 studios, every time zone</div>
+      <div class="note">Concept exploration built on the [Re]Imagine / Design@HP employer-brand direction. Persona and content are illustrative and swappable.</div>
+    </div>
+  </section>
+
+  <!-- stage 1 -->
+  <section id="stage1" class="view">
+    <button class="back" onclick="go('hub')">← Back to your journey</button>
+    <div class="stagehero">
+      <div class="kicker">Stage 1 of 6 · Preliminary video conversation</div>
+      <h1><span class="re">Re</span>connect.</h1>
+      <p class="lead">A 30-minute conversation with the Boise studio team. Pick a time that works for you. Aria has already matched the studio's calendar to <b>your</b> time zone.</p>
+    </div>
+
+    <div class="sgrid">
+      <!-- scheduling -->
+      <div class="sched" id="schedCard">
+        <h4>Choose your time</h4>
+        <div class="tzline">
+          <span class="aiflag"><span class="d"></span> Timezone-matched</span>
+          showing <b style="margin:0 4px">your ET</b> · studio is <b style="margin-left:4px">BOI MT</b>
+        </div>
+        <div class="slots" id="slots"></div>
+        <div class="confirmRow">
+          <button class="pill go" id="confirmBtn" disabled style="opacity:.4;pointer-events:none" onclick="confirmSlot()">Confirm & send availability</button>
+          <span id="picked" style="font-family:'Space Mono';font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div class="enh">
+          <div class="enhItem"><span class="x">+1</span> A thank-you note goes out the moment you confirm.</div>
+          <div class="enhItem"><span class="x">+1</span> No reply needed. Aria sends one gentle reminder 24h before, not a nag.</div>
+        </div>
+      </div>
+
+      <!-- what to expect -->
+      <div class="expect">
+        <span class="aiflag" style="color:#fff"><span class="d"></span> What to expect</span>
+        <h4>No surprises. By design.</h4>
+        <div class="row"><span class="ic">🎥</span><div><b>Format</b> · video, camera optional. Join from the link, no app to install.</div></div>
+        <div class="row"><span class="ic">⏱</span><div><b>Length</b> · 30 minutes, and it ends on time.</div></div>
+        <div class="row"><span class="ic">👤</span><div><b>Who</b> · a Design@HP recruiter + one studio designer.</div></div>
+        <div class="row"><span class="ic">📍</span><div><b>After</b> · you'll hear back within 3 business days. Every candidate does.</div></div>
+      </div>
+    </div>
+
+    <!-- lobby (post-confirm) -->
+    <div class="lobby" id="lobby">
+      <div class="orb"></div>
+      <h3>You're booked, Maya.</h3>
+      <p id="lobbyTime">Your conversation is confirmed.</p>
+      <button class="pill dark" onclick="openAI()"><span style="width:16px;height:16px;border-radius:50%;background:var(--spectrum);display:inline-block"></span> Have Aria prep me for it</button>
+    </div>
+
+    <div class="foot">
+      <div class="studios">REQ #GXD-2261 · Boise studio</div>
+      <div class="note">"Go as far as your talent and ambition take you." · Design@HP</div>
+    </div>
+  </section>
+
+  <!-- stage 2 -->
+  <section id="stage2" class="view">
+    <button class="back" onclick="go('hub')">← Back to your journey</button>
+    <div class="stagehero">
+      <div class="kicker">Stage 2 of 6 · Candidate situational simulation</div>
+      <h1><span class="re">Re</span>invent.</h1>
+      <p class="lead">A real problem the Boise studio is working on right now. Not a trick test. Reframe it, then show us your craft. Aria's mapped a roadmap and pulled everything you'll need.</p>
+    </div>
+
+    <!-- challenge brief + why -->
+    <div class="sgrid">
+      <div class="tcard">
+        <span class="aiflag" style="color:#fff"><span class="d"></span> The challenge</span>
+        <h3 class="tcard-h">Onboard the first 1,000 subscribers to HP Refresh.</h3>
+        <p class="tcard-p">HP Refresh is a new refillable-ink subscription for home studios. New subscribers sign up excited, then go quiet. When does the ink ship? How do refills even work? Design the <b>onboarding experience</b> that carries a nervous new subscriber to confident across their first two weeks.</p>
+        <div class="brief-meta">
+          <div><span class="bm-l">Deliverable</span> Flows + key screens</div>
+          <div><span class="bm-l">Format</span> Figma link or PDF, ≤ 8 pages</div>
+          <div><span class="bm-l">Effort</span> ~6 focused hours</div>
+          <div><span class="bm-l">Due</span> Tue, Jun 16 · your time</div>
+        </div>
+      </div>
+      <div class="panel side">
+        <span class="aiflag"><span class="d"></span> Why this brief, for you</span>
+        <p class="side-p">Aria pulled this from the studio's live problem set because it leans on the <b>systems thinking and onboarding work</b> in your portfolio. It plays to your strengths.</p>
+        <div class="side-tags"><span class="chip">UX</span><span class="chip">Service design</span><span class="chip">Onboarding</span></div>
+      </div>
+    </div>
+
+    <!-- roadmap -->
+    <div class="roadmap">
+      <div class="rm-head">
+        <span class="aiflag"><span class="d"></span> Your roadmap · mapped by Aria</span>
+        <div class="rm-sub">Built around the ~6 focused hours most people spend on this, spread across your week instead of crammed into one sprint. Treat it as a suggestion.</div>
+      </div>
+      <div class="rm-track" id="rmtrack"></div>
+    </div>
+
+    <!-- toolkit + submission -->
+    <div class="sgrid" id="submitGrid">
+      <div class="panel">
+        <h4 class="lc-h">Your toolkit</h4>
+        <div class="lc-sub"><span class="aiflag"><span class="d"></span> from Dropbox</span> · everything the brief references</div>
+        <div class="assets" id="assets"></div>
+        <button class="pill ghost" style="margin-top:16px" onclick="downloadAll()">↓ Download all from Dropbox</button>
+      </div>
+      <div class="panel">
+        <h4 class="lc-h">Send it back</h4>
+        <div class="lc-sub">Attach your file or link when you're ready. No rush before the deadline.</div>
+        <div class="drop" id="drop" onclick="markReady()">
+          <div class="drop-ic">↑</div>
+          <div class="drop-t">Drag a file here, or click to attach</div>
+          <div class="drop-s" id="dropS">PDF, Figma link, or .zip</div>
+        </div>
+        <button class="pill" id="submitBtn" style="margin-top:14px;background:var(--active);color:#fff;opacity:.4;pointer-events:none" onclick="submitWork()">Submit to the studio</button>
+        <div class="enh" style="margin-top:16px">
+          <div class="enhItem"><span class="x" style="color:var(--active)">+1</span> A confirmation + thank-you lands the moment you submit.</div>
+          <div class="enhItem"><span class="x" style="color:var(--active)">+1</span> Aria nudges you 24h before the deadline, once and gently.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- submitted confirmation -->
+    <div class="lobby" id="lobby2">
+      <div class="orb"></div>
+      <h3>Received, Maya.</h3>
+      <p>The Boise studio has your work. You'll hear back within 3 business days. Every candidate does.</p>
+      <button class="pill dark" onclick="openAI()"><span style="width:16px;height:16px;border-radius:50%;background:var(--spectrum);display:inline-block"></span> Ask Aria what's next</button>
+    </div>
+
+    <div class="foot">
+      <div class="studios">REQ #GXD-2261 · Boise studio</div>
+      <div class="note">"A real problem. Your move." · Design@HP</div>
+    </div>
+  </section>
+
+  <!-- stage 3 -->
+  <section id="stage3" class="view">
+    <button class="back" onclick="go('hub')">← Back to your journey</button>
+    <div class="stagehero">
+      <div class="kicker">Stage 3 of 6 · Report presentation</div>
+      <h1><span class="re">Re</span>veal.</h1>
+      <p class="lead">Walk the Boise studio through the work you built in [Re]invent, live. How you got there matters to us as much as where you landed. So bring the messy middle.</p>
+      <div class="idchips">
+        <span class="chip">PRESENTING · <b>HP Refresh onboarding</b></span>
+        <span class="chip">FROM · <b>[Re]invent</b></span>
+        <span class="chip">SESSION · <b>45 min</b></span>
+      </div>
+    </div>
+
+    <div class="sgrid">
+      <!-- schedule -->
+      <div class="sched" id="schedCard3">
+        <h4>Choose your presentation slot</h4>
+        <div class="tzline">
+          <span class="aiflag"><span class="d"></span> Timezone-matched</span>
+          showing <b style="margin:0 4px">your ET</b> · studio is <b style="margin-left:4px">BOI MT</b>
+        </div>
+        <div class="slots" id="slots3"></div>
+        <div class="confirmRow">
+          <button class="pill go" id="confirmBtn3" disabled style="opacity:.4;pointer-events:none" onclick="confirmSlot3()">Confirm & send availability</button>
+          <span id="picked3" style="font-family:'Space Mono';font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div class="enh">
+          <div class="enhItem"><span class="x" style="color:var(--active)">+1</span> A calendar invite with the join link goes out instantly.</div>
+          <div class="enhItem"><span class="x" style="color:var(--active)">+1</span> Aria reminds you 24h before, just once, and re-sends your story spine.</div>
+        </div>
+      </div>
+
+      <!-- in the room -->
+      <div class="expect">
+        <span class="aiflag" style="color:#fff"><span class="d"></span> In the room</span>
+        <h4>Who you'll present to.</h4>
+        <div class="row"><span class="ic">🖥</span><div><b>Format</b> · share your screen. 30 minutes to present, 15 for questions.</div></div>
+        <div class="row"><span class="ic">👥</span><div><b>Who</b> · the Boise studio lead and two designers from your discipline.</div></div>
+        <div class="row"><span class="ic">🎯</span><div><b>Looking for</b> · the thinking behind the work, and whether the craft holds up when we throw a curveball.</div></div>
+        <div class="row"><span class="ic">📍</span><div><b>After</b> · feedback within 3 business days, win or lose.</div></div>
+      </div>
+    </div>
+
+    <!-- AI story spine -->
+    <div class="roadmap">
+      <div class="rm-head">
+        <span class="aiflag"><span class="d"></span> Your story spine · shaped by Aria</span>
+        <div class="rm-sub">A 45-minute [re]veal to our team, built from your [Re]invent work. Tighten it, reorder it, make it yours. It's a spine, not a script.</div>
+      </div>
+      <div class="rm-track" id="storytrack"></div>
+    </div>
+
+    <!-- ready to present -->
+    <div class="lobby" id="lobby3">
+      <div class="orb"></div>
+      <h3>You're set to present, Maya.</h3>
+      <p id="lobby3Time">Confirmed.</p>
+      <button class="pill dark" onclick="openAI()"><span style="width:16px;height:16px;border-radius:50%;background:var(--spectrum);display:inline-block"></span> Rehearse with Aria</button>
+    </div>
+
+    <div class="foot">
+      <div class="studios">REQ #GXD-2261 · Boise studio</div>
+      <div class="note">"Show us how you think." · Design@HP</div>
+    </div>
+  </section>
+
+  <!-- stage 4 -->
+  <section id="stage4" class="view">
+    <button class="back" onclick="go('hub')">← Back to your journey</button>
+    <div class="stagehero">
+      <div class="kicker">Stage 4 of 6 · Post-presentation & alignment</div>
+      <h1><span class="re">Re</span>flect.</h1>
+      <p class="lead">The studio met. Here's exactly where you stand, no black box. And we want your honest read on how it felt, because this runs both ways.</p>
+    </div>
+
+    <!-- decision -->
+    <div class="tcard" style="margin-bottom:18px">
+      <span class="aiflag" style="color:#fff"><span class="d"></span> The studio met</span>
+      <h3 class="tcard-h">Good news, Maya. You're moving forward.</h3>
+      <p class="tcard-p">Three designers reviewed your HP Refresh work. Here's the honest version of what they thought, and the stage that's next.</p>
+      <div class="nextchip" id="nextStageChip"></div>
+    </div>
+
+    <div class="sgrid" id="reflectGrid">
+      <!-- incoming: what the studio said -->
+      <div class="panel">
+        <span class="aiflag"><span class="d"></span> What the studio said · distilled by Aria</span>
+        <div style="margin-top:14px">
+          <div class="fb"><div class="fb-l">What landed</div><div class="fb-t">Your reframe, onboarding as confidence-building rather than instruction, was the sharpest take we saw this cycle.</div></div>
+          <div class="fb"><div class="fb-l">Where to grow</div><div class="fb-t">The refill-reminder flow wanted one more pass, and you flagged it yourself, which counts for a lot.</div></div>
+          <div class="fb"><div class="fb-l">Why you're moving on</div><div class="fb-t">Clear systems thinking and a real point of view. The honest tell: the room wanted to keep talking.</div></div>
+        </div>
+        <div class="fb-by">The Boise studio panel · 3 reviewers. Aria distilled the raw notes; your recruiter has the full version.</div>
+      </div>
+
+      <!-- outgoing: your turn -->
+      <div class="panel">
+        <div id="fbForm">
+          <h4 class="lc-h">Your turn</h4>
+          <div class="lc-sub">Feedback runs both ways. How did <b style="color:var(--active)">[Re]veal</b> feel?</div>
+          <div class="sent" id="sent">
+            <button onclick="pickSent(this)">Energizing</button>
+            <button onclick="pickSent(this)">Fair &amp; clear</button>
+            <button onclick="pickSent(this)">A lot at once</button>
+            <button onclick="pickSent(this)">Stressful</button>
+          </div>
+          <textarea class="fbtext" id="fbNote" placeholder="Anything you'd change about how we ran it? (optional)"></textarea>
+          <button class="pill" id="fbBtn" style="margin-top:14px;background:var(--active);color:#fff;opacity:.4;pointer-events:none" onclick="submitFeedback()">Send my reflection</button>
+          <div class="enh" style="margin-top:14px">
+            <div class="enhItem"><span class="x" style="color:var(--active)">+1</span> Only your recruiter sees this, never the panel. So be honest.</div>
+          </div>
+        </div>
+        <div id="fbThanks" style="display:none;text-align:center;padding:24px 6px">
+          <div class="orb" style="width:54px;height:54px;margin:0 auto 14px"></div>
+          <div style="font-family:'Archivo';font-weight:800;font-size:18px;margin-bottom:6px">Thank you, Maya.</div>
+          <div style="font-size:13.5px;color:var(--muted);line-height:1.5">Your reflection went straight to your recruiter. It genuinely shapes how we run this.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="studios">REQ #GXD-2261 · Boise studio</div>
+      <div class="note">"Every candidate hears back, win or lose." · Design@HP</div>
+    </div>
+  </section>
+
+  <!-- stage 5 -->
+  <section id="stage5" class="view">
+    <button class="back" onclick="go('hub')">← Back to your journey</button>
+    <div class="stagehero">
+      <div class="kicker">Stage 5 of 6 · Culture fit + final stakeholders</div>
+      <h1><span class="re">Re</span>sonate.</h1>
+      <p class="lead">The last round. You'll meet studio leaders and the people you'd actually build with. This is where you find out whether it resonates. It cuts both ways, so come with questions of your own.</p>
+    </div>
+
+    <!-- who you'll meet -->
+    <div class="panel" style="margin-bottom:18px">
+      <span class="aiflag"><span class="d"></span> Who you'll meet · briefed by Aria</span>
+      <div class="people" id="people"></div>
+    </div>
+
+    <div class="sgrid">
+      <!-- schedule -->
+      <div class="sched" id="schedCard5">
+        <h4>Book your final round</h4>
+        <div class="tzline">
+          <span class="aiflag"><span class="d"></span> Timezone-matched</span>
+          one ~90-min block · three conversations, back to back
+        </div>
+        <div class="slots" id="slots5"></div>
+        <div class="confirmRow">
+          <button class="pill go" id="confirmBtn5" disabled style="opacity:.4;pointer-events:none" onclick="confirmSlot5()">Confirm & send availability</button>
+          <span id="picked5" style="font-family:'Space Mono';font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div class="enh">
+          <div class="enhItem"><span class="x" style="color:var(--active-ink)">+1</span> One invite, one link, all three conversations in a row.</div>
+          <div class="enhItem"><span class="x" style="color:var(--active-ink)">+1</span> Aria sends each person's bio and what they care about, the day before.</div>
+        </div>
+      </div>
+
+      <!-- the shape of it -->
+      <div class="expect">
+        <span class="aiflag" style="color:#fff"><span class="d"></span> The shape of it</span>
+        <h4>Conversations with team.</h4>
+        <div class="row"><span class="ic">🗣</span><div><b>Format</b> · three 30-minute conversations, back to back, with a short break.</div></div>
+        <div class="row"><span class="ic">🤝</span><div><b>The point</b> · fit, both ways. How you'd work together, not whether you can.</div></div>
+        <div class="row"><span class="ic">❓</span><div><b>Bring</b> · your real questions for them. This is your interview of us, too.</div></div>
+        <div class="row"><span class="ic">📍</span><div><b>After</b> · a decision within 3 business days. Then the good part.</div></div>
+      </div>
+    </div>
+
+    <div class="lobby" id="lobby5">
+      <div class="orb"></div>
+      <h3>You're set for the final round, Maya.</h3>
+      <p id="lobby5Time">Confirmed.</p>
+      <button class="pill dark" onclick="openAI()"><span style="width:16px;height:16px;border-radius:50%;background:var(--spectrum);display:inline-block"></span> Prep me on the panel</button>
+    </div>
+
+    <div class="foot">
+      <div class="studios">REQ #GXD-2261 · Boise studio</div>
+      <div class="note">"Meet who you'd build with." · Design@HP</div>
+    </div>
+  </section>
+
+  <!-- stage 6 -->
+  <section id="stage6" class="view">
+    <button class="back" onclick="go('hub')">← Back to your journey</button>
+    <div class="stagehero">
+      <div class="kicker">Stage 6 of 6 · References → offer → hired</div>
+      <h1><span class="re">Re</span>write.</h1>
+      <p class="lead">This is where you stop interviewing and start building. Two references, the offer, your first day. Then you're in.</p>
+    </div>
+
+    <!-- the offer -->
+    <div id="offerWrap">
+    <div class="tcard" style="margin-bottom:18px">
+      <span class="aiflag" style="color:var(--on-active-d)"><span class="d"></span> It's an offer</span>
+      <h3 class="tcard-h">Welcome aboard, Maya. Here's the offer.</h3>
+      <p class="tcard-p">Senior UX Designer, Design@HP, Boise studio. The full terms are in your letter, ready to review and sign.</p>
+      <div class="brief-meta">
+        <div><span class="bm-l">Role</span> Senior UX Designer</div>
+        <div><span class="bm-l">Studio</span> Boise (BOI) · hybrid</div>
+        <div><span class="bm-l">Start</span> Mon, Aug 4</div>
+        <div><span class="bm-l">Reports to</span> Dana Mwangi</div>
+      </div>
+    </div>
+
+    <div class="sgrid">
+      <!-- review & e-sign the letter -->
+      <div class="panel">
+        <h4 class="lc-h">Your offer letter</h4>
+        <div class="lc-sub">It's all in the letter: comp, equity, benefits, start date. Read it, then sign right on this screen.</div>
+        <div class="doc" onclick="reviewLetter(this)">
+          <span class="doc-ic">📄</span>
+          <div class="doc-meta"><span class="doc-n">Offer_Letter_Okonkwo.pdf</span><span class="doc-s">PDF · 4 pages · your full terms</span></div>
+          <span class="doc-act">Review</span>
+        </div>
+        <div id="signBox" style="margin-top:14px">
+          <button class="pill" style="background:var(--active);color:var(--on-active)" onclick="revealSign()">Accept & e-sign →</button>
+        </div>
+        <div id="signRow" style="display:none;margin-top:14px">
+          <input class="refin" id="sigName" placeholder="Type your full name to sign" style="width:100%" oninput="checkSig()">
+          <button class="pill" id="signBtn" style="margin-top:10px;background:var(--active);color:var(--on-active);opacity:.4;pointer-events:none" onclick="signOffer()">Sign & accept</button>
+        </div>
+        <div class="enh" style="margin-top:16px">
+          <div class="enhItem"><span class="x" style="color:var(--active-ink)">+1</span> A countersigned copy lands in your inbox the moment you sign.</div>
+        </div>
+      </div>
+
+      <!-- contact recruiter: the human handoff -->
+      <div class="panel">
+        <h4 class="lc-h">Talk it through</h4>
+        <div class="lc-sub">Questions, or want to talk numbers? This part's a conversation, not a form, and that's exactly right.</div>
+        <div class="rec">
+          <div class="rec-av">JR</div>
+          <div class="rec-meta"><span class="rec-n">Jordan Reyes</span><span class="rec-r">Your recruiter · Design@HP Talent</span></div>
+        </div>
+        <p class="rec-line">Jordan handles the nuance: comp, equity, start date, relocation. Most people talk it over before they sign, and that's completely normal.</p>
+        <div class="rec-act">
+          <button class="pill dark" onclick="alert('In production this opens a direct message to Jordan.')">Message Jordan</button>
+          <button class="pill ghost" onclick="alert('In production this books 15 minutes with Jordan.')">Book 15 min</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- references: the formality -->
+    <div class="panel" style="margin-top:18px">
+      <h4 class="lc-h">Two references</h4>
+      <div class="lc-sub">The last formality. Aria sends them a 2-minute form, not a homework assignment.</div>
+      <div class="refs" id="refs">
+        <div class="refrow"><input class="refin" placeholder="Reference name"><input class="refin" placeholder="Email"></div>
+        <div class="refrow"><input class="refin" placeholder="Reference name"><input class="refin" placeholder="Email"></div>
+      </div>
+      <button class="pill ghost" id="refBtn" style="margin-top:14px" onclick="sendRefs()">Send reference requests</button>
+      <div id="refDone" style="display:none;margin-top:14px;font-size:13px;color:var(--active-ink);font-weight:700;font-family:'Space Mono',monospace">✓ Requests sent. Nothing more for you to do.</div>
+    </div>
+    </div>
+
+    <!-- hired celebration -->
+    <div class="lobby" id="lobby6">
+      <div class="orb"></div>
+      <h3>Welcome to Design@HP, Maya.</h3>
+      <p>References checked, offer signed. You start in Boise on <b>Mon, Aug 4</b>. Go as far as your talent and ambition take you.</p>
+      <div class="finspectrum"></div>
+      <div class="fincaption">Journey complete · you traveled the whole spectrum</div>
+    </div>
+
+    <div class="foot">
+      <div class="studios">REQ #GXD-2261 · Boise studio</div>
+      <div class="note">"[Re]write what's next." · Design@HP</div>
+    </div>
+  </section>
+</div>
+
+<!-- aria -->
+<div class="scrim" id="scrim" onclick="closeAI()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead">
+    <div class="orb2"></div>
+    <div>
+      <h4>Aria</h4>
+      <div class="stagecue" id="stagecue"><span class="cdot"></span>STAGE 01 · [Re]connect</div>
+    </div>
+    <button class="close" onclick="closeAI()">×</button>
+  </div>
+  <div class="chat" id="chat">
+    <div class="ctx" id="ctxchip">You're in Stage 1 · [Re]connect</div>
+    <div class="msg ai">Hi Maya 👋 I'm <b>Aria</b>, your guide through Design@HP. The chip above always shows where you are right now. Ask me anything about <b>this stage</b>, scheduling, or prep.</div>
+  </div>
+  <div class="sugg" id="sugg"></div>
+  <div class="dfoot">AI guidance · a human recruiter is always one message away</div>
+</aside>
+
+<!-- toast -->
+<div class="toast" id="toast"><span class="toast-cat"></span><div class="toast-msg"></div></div>
+
+<script>
+// the 6 stages. order matters (drives the cards, path + theming)
+const STAGES=[
+  {n:"01",lb:"[Re]connect",fn:"Preliminary Video Conversation",color:"#E6298C",date:"Jun 9",desc:"A relaxed 30-min conversation with the studio team.",status:"active"},
+  {n:"02",lb:"[Re]invent",fn:"Situational Simulation",color:"#7B2FF7",date:"Jun 16",desc:"A real design challenge, with a roadmap instead of a runaround.",status:"up"},
+  {n:"03",lb:"[Re]veal",fn:"Report Presentation",color:"#1F8BFF",date:"Jun 18",desc:"Walk the studio through how you think.",status:"up"},
+  {n:"04",lb:"[Re]flect",fn:"Post-Presentation & Alignment",color:"#00C6D4",date:"Jun 23",desc:"Real feedback, both directions.",status:"up"},
+  {n:"05",lb:"[Re]sonate",fn:"Culture Fit + Final Stakeholders",color:"#13C566",date:"Jun 30",desc:"Meet the people you'd build with.",status:"up"},
+  {n:"06",lb:"[Re]write",fn:"References → Offer → Hired",color:"#FFD23F",date:"Jul 7",desc:"References, the offer, and day one.",status:"up"}
+];
+const activeIdx=0;
+const brk=(lb,c)=>lb.replace('[Re]',`[<b style="color:${c}">Re</b>]`);
+// theme hub to the active stage
+const darken=(hex,a)=>{const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.round(r*(1-a));g=Math.round(g*(1-a));b=Math.round(b*(1-a));
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');};
+// per-view theming - each view its own colour
+const VIEW_STAGE={hub:activeIdx,stage1:0,stage2:1,stage3:2,stage4:3,stage5:4,stage6:5};
+function applyStageTheme(idx){
+  const s=STAGES[idx];const c=s.color;
+  const n=parseInt(c.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  const light=(0.299*r+0.587*g+0.114*b)/255>0.62;   // gold reads light, so flip to dark ink (rest stay white)
+  const root=document.documentElement.style;
+  root.setProperty('--active',c);
+  root.setProperty('--active-d',darken(c,.42));
+  root.setProperty('--active-ink',light?darken(c,.5):c);
+  root.setProperty('--on-active',light?'#2a2300':'#ffffff');
+  root.setProperty('--on-active-d',light?'rgba(42,35,0,.72)':'rgba(255,255,255,.82)');
+  root.setProperty('--on-active-ic',light?'rgba(42,35,0,.12)':'rgba(255,255,255,.16)');
+  root.setProperty('--on-active-line',light?'rgba(42,35,0,.18)':'rgba(255,255,255,.22)');
+  const cue=document.getElementById('stagecue');
+  if(cue)cue.innerHTML=`<span class="cdot"></span>STAGE ${s.n} · ${s.lb}`;
+  const ctx=document.getElementById('ctxchip');
+  if(ctx)ctx.textContent=`You're in Stage ${s.n.replace(/^0/,'')} · ${s.lb}`;
+}
+applyStageTheme(activeIdx);
+
+// builds the path strip - same fn for hub + each stage view
+function inkSafe(c){const n=parseInt(c.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255>0.62?darken(c,.5):c;}
+function buildPath(el,sel){
+  const nodes=STAGES.map((s,i)=>
+    `<div class="fp-node${i===sel?' cur':''}" style="--c:${s.color};--ci:${inkSafe(s.color)}" onclick="go('stage${i+1}')">
+       <div class="fp-dot"></div><div class="fp-st">${s.n}</div><div class="fp-nm">${s.lb}</div><div class="fp-dt">${s.date}</div>
+     </div>`).join('');
+  el.innerHTML=`<div class="fp-head"><span class="fp-lab">The full path · one spectrum</span><span class="fp-prog">Stage ${sel+1} / 6</span></div><div class="fp-track">${nodes}</div>`;
+}
+const fpHubEl=document.getElementById('fpHub');
+buildPath(fpHubEl,activeIdx);
+function previewPath(i){buildPath(fpHubEl, i===undefined?activeIdx:i);}
+
+// hover toasts. 8 per stage, mix of cta/merit/nudge/reflective/bold
+const MESSAGES={
+  0:[["CTA","Grab a slot. Your studio's already curious about you."],
+     ["CTA","One conversation away. Pick a time and let's talk."],
+     ["MERIT","30 minutes to be unforgettable. Got a story?"],
+     ["MERIT","We've talked to thousands. Ready to be the one we remember?"],
+     ["NUDGE","No whiteboard, no tricks. Just bring the real you."],
+     ["NUDGE","Mornings are your sharpest. Book one and see."],
+     ["REFLECTIVE","Before the work, the why. Who are you when you design?"],
+     ["BOLD","Where \"what if\" meets \"why not.\" Step in."]],
+  1:[["CTA","A real problem's waiting. Want to take a swing?"],
+     ["CTA","Open the brief. Six hours, your move."],
+     ["MERIT","Anyone can follow a brief. Can you break one open?"],
+     ["MERIT","We'll see if you reframe, or just rearrange."],
+     ["NUDGE","The roadmap's honest. Spend your hours on the thinking."],
+     ["NUDGE","Use your own tools. We read craft, not software."],
+     ["REFLECTIVE","The best designers change the question. Will you?"],
+     ["BOLD","[Re]invent the brief. Show us a problem we didn't see."]],
+  2:[["CTA","The room's ready. Want to walk them through it?"],
+     ["CTA","Book the stage. 45 minutes, your story."],
+     ["MERIT","Polished, anyone can do. Can you defend a decision?"],
+     ["MERIT","Show the messy middle. Brave enough?"],
+     ["NUDGE","Aria built you a story spine. Bend it to your voice."],
+     ["NUDGE","They'd rather you talk for 30 than slide for 45."],
+     ["REFLECTIVE","How you got there matters as much as where you landed."],
+     ["BOLD","Don't present the work. [Re]veal the mind behind it."]],
+  3:[["CTA","Your feedback's waiting, and we want yours back."],
+     ["CTA","See exactly where you stand. No black box here."],
+     ["MERIT","Feedback runs both ways. Can you take it and give it?"],
+     ["MERIT","Think you read the room right? Let's compare notes."],
+     ["NUDGE","Be honest about the process. Only your recruiter sees it."],
+     ["NUDGE","Every candidate hears back. Every time. Including you."],
+     ["REFLECTIVE","Growth lives in the gap between intent and impact."],
+     ["BOLD","[Re]flect, then [re]calibrate. That's how good gets great."]],
+  4:[["CTA","Meet your future team. Want the intros?"],
+     ["CTA","Book the final round. Three talks, one block."],
+     ["MERIT","Skills got you here. Does the chemistry land?"],
+     ["MERIT","Fit cuts both ways. Sure we're good enough for you?"],
+     ["NUDGE","Bring questions for them. That's half of what they read."],
+     ["NUDGE","Aria's prepping each bio. You just bring you."],
+     ["REFLECTIVE","The right team feels less like a test, more like home."],
+     ["BOLD","Don't audition. [Re]sonate, and see if we resonate too."]],
+  5:[["CTA","The letter's ready. Want to read what's next?"],
+     ["CTA","One signature from your first day. Tempted?"],
+     ["MERIT","You earned the offer. Ready to own the title?"],
+     ["MERIT","Talent and ambition got you here. How far will they take you?"],
+     ["NUDGE","Questions on numbers? That's a conversation, not a form."],
+     ["NUDGE","Your recruiter's one tap away. Talk it through."],
+     ["REFLECTIVE","Stop interviewing. Start inventing what's next."],
+     ["BOLD","Sign it and [re]write what a career can be."]]
+};
+const lastMsg={};
+function pickMsg(stage){
+  const arr=MESSAGES[stage];let i;
+  do{i=Math.floor(Math.random()*arr.length);}while(arr.length>1 && i===lastMsg[stage]);
+  lastMsg[stage]=i;return arr[i];
+}
+const accentRe=s=>s.replace(/\[[Rr]e\]\w*/g,m=>`<b>${m}</b>`);
+const toastEl=document.getElementById('toast');
+function showToast(stage,el){
+  const [cat,msg]=pickMsg(stage);
+  const c=STAGES[stage].color;
+  toastEl.style.setProperty('--tc',c);
+  toastEl.style.setProperty('--tci',inkSafe(c));
+  toastEl.querySelector('.toast-cat').textContent=cat;
+  toastEl.querySelector('.toast-msg').innerHTML=accentRe(msg);
+  toastEl.classList.remove('below');
+  const r=el.getBoundingClientRect();
+  const tw=toastEl.offsetWidth, th=toastEl.offsetHeight, vw=document.documentElement.clientWidth;
+  let left=window.scrollX + r.left + r.width/2 - tw/2;
+  left=Math.max(12, Math.min(left, window.scrollX + vw - tw - 12));
+  let top=window.scrollY + r.top - th - 12;
+  if(r.top - th - 12 < 8){ top=window.scrollY + r.bottom + 12; toastEl.classList.add('below'); }
+  toastEl.style.left=left+'px'; toastEl.style.top=top+'px';
+  toastEl.classList.add('show');
+}
+function hideToast(){toastEl.classList.remove('show');}
+const HOVER_DELAY=400;   // ms. 400 felt right, don't want it popping on a quick mouse-by
+let hoverTimer=null;
+function cardHover(i,el){
+  clearTimeout(hoverTimer);
+  hoverTimer=setTimeout(()=>{previewPath(i);showToast(i,el);},HOVER_DELAY);
+}
+function cardOut(){
+  clearTimeout(hoverTimer);
+  previewPath();
+  hideToast();
+}
+// drop the path into every stage view too
+for(let i=1;i<=6;i++){
+  const sec=document.getElementById('stage'+i);
+  const back=sec.querySelector('.back');
+  const fp=document.createElement('div');fp.className='fp';
+  back.insertAdjacentElement('afterend',fp);
+  buildPath(fp,i-1);
+}
+
+// cards
+const cardsEl=document.getElementById('cards');
+STAGES.forEach((s,i)=>{
+  const cls = i<activeIdx?'done':(i===activeIdx?'active':'up');
+  const stat = i<activeIdx?'✓ Complete':(i===activeIdx?'● Active now':'Upcoming');
+  const click = `go('stage${i+1}')`;
+  cardsEl.insertAdjacentHTML('beforeend',
+    `<div class="scard ${cls}" style="--c:${s.color}" onclick="${click}" onmouseenter="cardHover(${i},this)" onmouseleave="cardOut()">
+       <div class="bar2"></div>
+       <div class="snum">${s.n}</div>
+       <h5>${brk(s.lb,s.color)}</h5>
+       <div class="fnsub">${s.fn}</div>
+       <div class="desc">${s.desc}</div>
+       <div class="cardfoot">
+         <div class="stat">${stat}</div>
+         <div class="when"><span class="when-l">Predicted</span><span class="when-d">${s.date}</span></div>
+       </div>
+     </div>`);
+});
+function nudge(el){el.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:260});}
+
+// routing
+function go(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  applyStageTheme(VIEW_STAGE[id] ?? activeIdx);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// stage 1 scheduling
+// TODO: slots are hardcoded for now, wire to the calendar API later
+const SLOTS=[
+  {your:"Tue, Jun 9 · 11:00 AM",bo:"9:00 AM MT",rec:true},
+  {your:"Wed, Jun 10 · 2:30 PM",bo:"12:30 PM MT",rec:false},
+  {your:"Thu, Jun 11 · 5:00 PM",bo:"3:00 PM MT",rec:false},
+  {your:"Fri, Jun 12 · 12:00 PM",bo:"10:00 AM MT",rec:false}
+];
+let sel=null;
+const slotsEl=document.getElementById('slots');
+SLOTS.forEach((s,i)=>{
+  slotsEl.insertAdjacentHTML('beforeend',
+    `<div class="slot" onclick="pick(${i},this)">
+       <div>${s.your}<div class="t2">${s.bo} · studio time</div></div>
+       ${s.rec?'<span class="rec">◆ Aria suggests</span>':''}
+     </div>`);
+});
+function pick(i,el){
+  sel=i;
+  document.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+  const b=document.getElementById('confirmBtn');
+  b.disabled=false;b.style.opacity='1';b.style.pointerEvents='auto';
+  document.getElementById('picked').textContent='Ready to confirm';
+}
+function confirmSlot(){
+  if(sel===null)return;
+  document.getElementById('schedCard').style.display='none';
+  document.querySelector('#stage1 .expect').style.display='none';
+  const lob=document.getElementById('lobby');
+  lob.classList.add('show');
+  document.getElementById('lobbyTime').innerHTML='Confirmed for <b>'+SLOTS[sel].your+'</b> ('+SLOTS[sel].bo+' for the studio). A calendar invite + thank-you note are on their way.';
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+// aria
+const SUGGESTIONS={
+  hub:[
+    ["What happens at each stage?","The 6 stages flow from a video conversation → a paid-style situational simulation → presenting your work → culture-fit → references → offer. You're never guessing what's next; this journey view always shows your exact position and the one action that moves you forward."],
+    ["How long does the whole process take?","For this Boise UX role, most candidates complete all six stages in <b>3–4 weeks</b>. You control the pace on scheduling steps, and you'll always have a status here. No silence, no black box."],
+    ["Why HP for design?","Design@HP spans UX / IX / VX / ID across 7 global studios. The pitch is simple: <b>go as far as your talent and ambition take you</b>, and [re]invent what comes next, from print to spatial computing."]
+  ],
+  stage1:[
+    ["What should I prepare?","Bring <b>one project where you reframed the problem</b>, not just shipped the solution. The studio leans into craft and 'what's next,' so a story about [re]inventing an approach lands well. And prepare 2–3 questions for <i>them</i>."],
+    ["Who will I be talking to?","A Design@HP recruiter plus one designer from the <b>Boise studio</b>. It's a conversation, camera optional, 30 minutes that ends on time."],
+    ["What if none of these times work?","No problem. Tell me your constraints and I'll pull fresh studio availability in your time zone, or loop in your recruiter directly. You won't lose your place."]
+  ],
+  stage2:[
+    ["How should I budget the ~6 hours?","My roadmap is the honest version: ~1 hour to reframe, 1 to map the journey, 2 to explore directions, 1 to refine, 1 to tell the story. The studio would rather see <b>clear thinking across the whole arc</b> than one over-polished screen."],
+    ["Can I use my own tools?","Absolutely: Figma, Sketch, paper and photos, whatever you think in. Hand back a Figma link or a PDF under 8 pages. We're judging the <b>thinking and craft</b>, not the software."],
+    ["What are they really evaluating?","Three things: did you <b>[re]frame</b> the real problem, is the <b>craft</b> there, and can you <b>tell the story</b> of why. It's a live studio problem, so pragmatism counts more than a perfect comp."]
+  ],
+  stage3:[
+    ["How long should I actually present?","Aim for ~30 minutes of you, then 15 of conversation. The studio would rather dig in than sit through 45 minutes of slides. My story spine is built to exactly that shape."],
+    ["What if they push back on a decision?","Good. That's the point. Walk them through the trade-off you saw and why you chose what you chose. <b>'Here's what I'd revisit with more time'</b> is a strong answer, not a weak one."],
+    ["Do I need a polished deck?","No. Screens, a Figma file, even annotated flows work. They're reading your thinking and craft, not your slide-master skills. Tell the story of <b>how you got there</b>."]
+  ],
+  stage4:[
+    ["Why did I move forward?","The panel singled out your <b>reframe</b>, onboarding as confidence-building rather than instruction, plus the clarity of your systems thinking. The honest tell: the room wanted to keep talking. That's the signal."],
+    ["Can I see the full feedback?","I've distilled the panel's notes to the three that matter, but nothing's hidden. Your recruiter has the complete write-up and will walk you through it if you want the long version."],
+    ["What happens in [Re]sonate?","The final conversations: studio leaders, future peers, and how you'd actually work together. They want to feel how you'd build together, not just confirm you can. I'll line up the times in your zone."]
+  ],
+  stage5:[
+    ["What should I ask them?","Different things for each: Dana about where the studio's headed, Theo about how the team actually critiques work, Priya about the day-to-day reality. Asking sharp questions is half of what they're reading."],
+    ["Is this still an interview?","Both ways. They're checking fit, and you should be too. This is your best chance to find out what it's <i>really</i> like before you say yes. I'll send each person's bio the day before."],
+    ["How formal is it?","Conversational. Three 30-minute talks, back to back, camera optional. Come curious, not rehearsed. They can tell the difference."]
+  ],
+  stage6:[
+    ["Can I negotiate?","Yes, and it won't cost you the offer. Tell your recruiter what matters (base, start date, equity) and they'll come back fast. Asking is normal here, not awkward."],
+    ["When do I need to decide?","The offer's open for a week, and there's no pressure game. If you need longer for a real reason, just say so. We'd rather you be sure."],
+    ["What's my first week like?","Onboarding feels like the journey you just finished: paced, and never a guessing game. You'll meet your studio buddy and have a first project waiting before day one."]
+  ]
+};
+function currentView(){
+  for(let i=6;i>=1;i--){if(document.getElementById('stage'+i).classList.contains('active'))return 'stage'+i;}
+  return 'hub';
+}
+function renderSugg(){
+  const v=currentView();const s=document.getElementById('sugg');s.innerHTML='';
+  SUGGESTIONS[v].forEach((q,i)=>{
+    const b=document.createElement('button');b.textContent=q[0];
+    b.onclick=()=>askAria(q[0],q[1]);s.appendChild(b);
+  });
+}
+function askAria(qText,aText){
+  const chat=document.getElementById('chat');
+  chat.insertAdjacentHTML('beforeend',`<div class="msg u">${qText}</div>`);
+  chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{
+    chat.insertAdjacentHTML('beforeend',`<div class="msg ai">${aText}</div>`);
+    chat.scrollTop=chat.scrollHeight;
+  },420);
+}
+function openAI(){document.getElementById('drawer').classList.add('open');document.getElementById('scrim').classList.add('open');renderSugg();}
+function closeAI(){document.getElementById('drawer').classList.remove('open');document.getElementById('scrim').classList.remove('open');}
+
+// stage 2
+const ROADMAP=[
+  {ph:"1",t:"Reframe",d:"~1 hr",pp:"Restate the real problem in one sentence before touching pixels."},
+  {ph:"2",t:"Map the journey",d:"~1 hr",pp:"Signup → first ship → first refill. Find the anxious moments."},
+  {ph:"3",t:"Explore",d:"~2 hrs",pp:"Two or three directions. Breadth before you commit."},
+  {ph:"4",t:"Refine",d:"~1 hr",pp:"Pick one. Make the key screens real and on-brand."},
+  {ph:"5",t:"Tell the story",d:"~1 hr",pp:"Wrap the 'why.' We read your thinking as closely as the UI."}
+];
+const rmEl=document.getElementById('rmtrack');
+ROADMAP.forEach(p=>rmEl.insertAdjacentHTML('beforeend',
+  `<div class="phase"><div class="pn">${p.ph}</div><div class="pt">${p.t}</div><div class="pd">${p.d}</div><div class="pp">${p.pp}</div></div>`));
+
+const ASSETS=[
+  {n:"HP_Refresh_brief.pdf",t:"PDF",s:"1.2 MB"},
+  {n:"DesignHP_brand_kit.zip",t:"ZIP",s:"34 MB"},
+  {n:"Subscriber_research.pdf",t:"PDF",s:"680 KB"},
+  {n:"Starter_file.fig",t:"FIGMA",s:"link"}
+];
+const assetsEl=document.getElementById('assets');
+ASSETS.forEach(a=>assetsEl.insertAdjacentHTML('beforeend',
+  `<div class="asset" onclick="markGot(this)"><span class="at">${a.t}</span><span class="an">${a.n}</span><span class="as">${a.s}</span><span class="dl">↓</span></div>`));
+function markGot(el){el.classList.add('got');el.querySelector('.dl').textContent='✓';}
+function downloadAll(){document.querySelectorAll('#assets .asset').forEach(markGot);}
+function markReady(){
+  const d=document.getElementById('drop');d.classList.add('ready');
+  document.getElementById('dropS').textContent='Refresh_onboarding_Okonkwo.fig · attached';
+  const b=document.getElementById('submitBtn');b.style.opacity='1';b.style.pointerEvents='auto';
+}
+function submitWork(){
+  document.getElementById('submitGrid').style.display='none';
+  document.getElementById('lobby2').classList.add('show');
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+// stage 3 - schedule + story spine
+const SLOTS3=[
+  {your:"Thu, Jun 18 · 1:00 PM",bo:"11:00 AM MT",rec:true},
+  {your:"Fri, Jun 19 · 3:30 PM",bo:"1:30 PM MT",rec:false},
+  {your:"Mon, Jun 22 · 11:00 AM",bo:"9:00 AM MT",rec:false}
+];
+let sel3=null;
+const slots3El=document.getElementById('slots3');
+SLOTS3.forEach((s,i)=>slots3El.insertAdjacentHTML('beforeend',
+  `<div class="slot" onclick="pick3(${i},this)"><div>${s.your}<div class="t2">${s.bo} · studio time</div></div>${s.rec?'<span class="rec">◆ Aria suggests</span>':''}</div>`));
+function pick3(i,el){
+  sel3=i;document.querySelectorAll('#slots3 .slot').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+  const b=document.getElementById('confirmBtn3');b.disabled=false;b.style.opacity='1';b.style.pointerEvents='auto';
+  document.getElementById('picked3').textContent='Ready to confirm';
+}
+function confirmSlot3(){
+  if(sel3===null)return;
+  document.getElementById('schedCard3').style.display='none';
+  document.querySelector('#stage3 .expect').style.display='none';
+  document.querySelector('#stage3 .roadmap').style.display='none';
+  document.getElementById('lobby3').classList.add('show');
+  document.getElementById('lobby3Time').innerHTML='Confirmed for <b>'+SLOTS3[sel3].your+'</b> ('+SLOTS3[sel3].bo+' for the studio). Calendar invite, join link, and your story spine are on their way.';
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+const STORY=[
+  {ph:"1",t:"The reframe",d:"0–3 min",pp:"Open with the real problem in one line. Earn the room's attention fast."},
+  {ph:"2",t:"The journey",d:"3–12 min",pp:"Walk the subscriber journey you mapped, and the anxious moments you found."},
+  {ph:"3",t:"The direction",d:"12–26 min",pp:"Your concept and key screens. Show the decisions, not just the result."},
+  {ph:"4",t:"What's next",d:"26–30 min",pp:"What you'd test, cut, or build next. Designers think in iterations."},
+  {ph:"5",t:"Q&A",d:"30–45 min",pp:"Their questions are the best part. Bring curiosity, not defensiveness."}
+];
+const storyEl=document.getElementById('storytrack');
+STORY.forEach(p=>storyEl.insertAdjacentHTML('beforeend',
+  `<div class="phase"><div class="pn">${p.ph}</div><div class="pt">${p.t}</div><div class="pd">${p.d}</div><div class="pp">${p.pp}</div></div>`));
+
+// stage 4
+let sentSel=null;
+function pickSent(el){
+  document.querySelectorAll('#sent button').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');sentSel=el.textContent;
+  const b=document.getElementById('fbBtn');b.style.opacity='1';b.style.pointerEvents='auto';
+}
+function submitFeedback(){
+  if(!sentSel)return;
+  document.getElementById('fbForm').style.display='none';
+  document.getElementById('fbThanks').style.display='block';
+}
+// next-stage chip in the reflect banner
+(function(){const ns=STAGES[4];const el=document.getElementById('nextStageChip');
+  if(el)el.innerHTML=`<span class="nc-dot" style="background:${ns.color}"></span><span class="nc-meta"><span class="nc-lab">Next · Stage ${ns.n}</span><span class="nc-name">${ns.lb}</span><span class="nc-fn">${ns.fn}</span></span>`;})();
+
+// stage 5 - people + schedule
+const PEOPLE=[
+  {in:"DM",name:"Dana Mwangi",role:"Studio Director · Boise",c:"#7B2FF7",line:"Cares how you'd shape the team, not just the work. Ask her where the studio's headed."},
+  {in:"TP",name:"Theo Park",role:"Principal Designer · IX",c:"#1F8BFF",line:"Your future peer. Will happily geek out on craft, so bring opinions, not just answers."},
+  {in:"PR",name:"Priya Raman",role:"Design Ops Lead",c:"#E6298C",line:"Owns how the studio actually runs. The person for the real day-to-day questions."}
+];
+const peopleEl=document.getElementById('people');
+PEOPLE.forEach(p=>peopleEl.insertAdjacentHTML('beforeend',
+  `<div class="person"><div class="pav" style="background:${p.c}">${p.in}</div><div class="pnm">${p.name}</div><div class="prl">${p.role}</div><div class="pln">${p.line}</div></div>`));
+
+const SLOTS5=[
+  {your:"Tue, Jun 30 · 12:00 PM",bo:"10:00 AM MT",rec:true},
+  {your:"Wed, Jul 1 · 3:00 PM",bo:"1:00 PM MT",rec:false},
+  {your:"Thu, Jul 2 · 10:00 AM",bo:"8:00 AM MT",rec:false}
+];
+let sel5=null;
+const slots5El=document.getElementById('slots5');
+SLOTS5.forEach((s,i)=>slots5El.insertAdjacentHTML('beforeend',
+  `<div class="slot" onclick="pick5(${i},this)"><div>${s.your}<div class="t2">${s.bo} · studio time</div></div>${s.rec?'<span class="rec">◆ Aria suggests</span>':''}</div>`));
+function pick5(i,el){
+  sel5=i;document.querySelectorAll('#slots5 .slot').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+  const b=document.getElementById('confirmBtn5');b.disabled=false;b.style.opacity='1';b.style.pointerEvents='auto';
+  document.getElementById('picked5').textContent='Ready to confirm';
+}
+function confirmSlot5(){
+  if(sel5===null)return;
+  document.getElementById('schedCard5').style.display='none';
+  document.querySelector('#stage5 .expect').style.display='none';
+  document.querySelector('#stage5 .panel').style.display='none';
+  document.getElementById('lobby5').classList.add('show');
+  document.getElementById('lobby5Time').innerHTML='Confirmed for <b>'+SLOTS5[sel5].your+'</b> ('+SLOTS5[sel5].bo+' for the studio). One link for all three conversations is on its way.';
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+// stage 6
+function sendRefs(){
+  document.getElementById('refs').style.display='none';
+  document.getElementById('refBtn').style.display='none';
+  document.getElementById('refDone').style.display='block';
+}
+function revealSign(){
+  document.getElementById('signBox').style.display='none';
+  document.getElementById('signRow').style.display='block';
+}
+function reviewLetter(el){
+  el.querySelector('.doc-act').textContent='Reviewed ✓';
+  el.style.borderColor='var(--active)';
+}
+function checkSig(){
+  const ok=document.getElementById('sigName').value.trim().length>1;
+  const b=document.getElementById('signBtn');
+  b.style.opacity=ok?'1':'.4';b.style.pointerEvents=ok?'auto':'none';
+}
+function signOffer(){
+  document.getElementById('offerWrap').style.display='none';
+  document.getElementById('lobby6').classList.add('show');
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
